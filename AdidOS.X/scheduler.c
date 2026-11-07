@@ -42,8 +42,43 @@ uint8_t rr_scheduler()
 
 uint8_t prior_scheduler()
 {
-    
+    uint8_t max_prior = 0;
+    uint8_t found = 0;
+    uint8_t next_task = 0;
+    uint8_t i;
+
+    //encontrar a maior prioridade entre todas as tarefas de usuario em READY
+    for (i = 0; i < ReadyQueue.queue_size; i++) {
+        if (ReadyQueue.tasks[i].task_func != idle &&
+            ReadyQueue.tasks[i].task_state == READY) {
+            
+            if (!found || ReadyQueue.tasks[i].task_prior > max_prior) {
+                max_prior = ReadyQueue.tasks[i].task_prior;
+                found = 1;
+            }
+        }
+    }
+
+    if (!found) {
+        return 0; //retorna idle
+    }
+
+    //selecao por Round-Robin entre as tarefas READY de maior prioridade.
+    for (i = 1; i <= ReadyQueue.queue_size; i++) {
+#if defined(__XC16__) || defined(__dsPIC30F__) || defined(__dsPIC33F__) || defined(__dsPIC33E__)
+        uint8_t candidate = (uint8_t)__builtin_modsd(task_running + i, ReadyQueue.queue_size); //rota��o circular da fila
+#else
+        uint8_t candidate = (uint8_t)((task_running + i) % ReadyQueue.queue_size);
+#endif
+
+        if (candidate != 0 &&
+            ReadyQueue.tasks[candidate].task_func != idle &&
+            ReadyQueue.tasks[candidate].task_state == READY &&
+            ReadyQueue.tasks[candidate].task_prior == max_prior) {
+            next_task = candidate;
+            break;
+        }
+    }
+
+    return next_task;
 }
-
-
-

@@ -1,20 +1,35 @@
-#include "kernel.h"
-#include "user_app.h"
+/**
+ * ============================================================================
+ * @file    main.c
+ * @brief   Ponto de Entrada da Aplicacao: Mini Estufa Inteligente de Skincare
+ * @details Inicializa o kernel AdidOS, configura a aplicacao integrada da Estufa
+ *          e registra as 4 tarefas de validacao da Parte 2 do trabalho:
+ *          - TaskMonitorA     (Prioridade MEDIA = 5) -> Round-Robin
+ *          - TaskMonitorB     (Prioridade MEDIA = 5) -> Round-Robin
+ *          - TaskGerente      (Prioridade BAIXA = 1) -> Consumo de fila / Mutex
+ *          - TaskAlertaCritico(Prioridade ALTA  = 10)-> Heranca de Prioridade (PIP)
+ * ============================================================================
+ */
 
-int main()
+#include "kernel.h"
+#include "estufa.h"
+
+int main(void)
 {
-    // Cria as estruturas de dados do SO
     os_config();
-    
-    // Cria as tarefas de usuário
-    //create_task(tarefa_a, 5);
-    create_task(tarefa_b, 5);
-    //create_task(tarefa_c, 5);
-    
-    // Inicializa o escalonador
+
+    estufa_init();
+
+    create_task(TaskMonitorA,      PRIORITY_MED);
+    create_task(TaskMonitorB,      PRIORITY_MED);
+    create_task(TaskGerente,       PRIORITY_LOW);
+    create_task(TaskAlertaCritico, PRIORITY_HIGH);
+
+    //dispara o escalonador preemptivo baseado em prioridades
     os_start_scheduler();
-    
+
+    //loop de seguranca caso o escalonador retorne
     while (1);
-    
+
     return 0;
 }

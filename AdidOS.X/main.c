@@ -16,30 +16,19 @@
 
 int main(void)
 {
-    /* 1. Inicializa o hardware basico e as estruturas do SO */
     os_config();
 
-    /* 2. Inicializa os perifericos (ADC/PWM) e estruturas dinamicas da Estufa (Blocos A e E) */
     estufa_init();
 
-    /* ------------------------------------------------------------------------
-     * 3. CRIACAO DAS TAREFAS DA APLICACAO (Bloco B)
-     * ------------------------------------------------------------------------
-     * Convencao de prioridades: Maior valor numerico = Maior prioridade.
-     * TaskMonitorA e TaskMonitorB possuem mesma prioridade (PRIORITY_MED = 5)
-     * demonstrando a alternancia por Round-Robin.
-     * TaskGerente possui prioridade BAIXA (PRIORITY_LOW = 1).
-     * TaskAlertaCritico possui prioridade ALTA (PRIORITY_HIGH = 10) para PIP.
-     */
     create_task(TaskMonitorA,      PRIORITY_MED);
     create_task(TaskMonitorB,      PRIORITY_MED);
     create_task(TaskGerente,       PRIORITY_LOW);
     create_task(TaskAlertaCritico, PRIORITY_HIGH);
 
-    /* 4. Dispara o escalonador preemptivo baseado em prioridades */
+    //dispara o escalonador preemptivo baseado em prioridades
     os_start_scheduler();
 
-    /* Loop de seguranca caso o escalonador retorne */
+    //loop de seguranca caso o escalonador retorne
     while (1);
 
     return 0;

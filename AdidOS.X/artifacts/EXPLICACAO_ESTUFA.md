@@ -147,6 +147,36 @@ Quando o `main()` termina e liga o sistema (`os_start_scheduler`), as 4 tarefas 
 
 ---
 
+## 🚨 5. Por que criar uma tarefa separada para o Alerta Crítico?
+
+Uma dúvida muito natural ao ver o código é: **"Se a tarefa Gerente já lê as mensagens da fila e sabe mudar a velocidade do ventilador, por que criar a `TaskAlertaCritico` em vez de deixar o próprio Gerente resolver tudo?"**
+
+A resposta está em como sistemas de tempo real funcionam na vida real. Aqui estão os 4 motivos principais explicados de forma simples:
+
+### 1. Tempo de Resposta Imediato (O "Bombeiro" vs. O "Zelador")
+- O **Gerente** tem prioridade **BAIXA (1)**. Ele é como o zelador do prédio: faz o trabalho de rotina com calma, ajusta o ventilador aos poucos e imprime mensagens longas na tela.
+- Se a estufa bater 40°C de repente e dependêssemos do Gerente:
+  - Ele teria que esperar os Monitores A e B terminarem o que estão fazendo;
+  - Teria que esperar eles irem dormir (`task_delay`);
+  - Se houvesse outras mensagens na fila antes, teria que processar uma por uma.
+  - **Resultado:** o resfriamento demoraria para entrar em ação e os cosméticos sensíveis poderiam estragar!
+- A **`TaskAlertaCritico`** tem prioridade **ALTA (10)**. Ela é o alarme de incêndio / bombeiro: fica de prontidão e, no instante em que o alarme toca, ela **corta a frente de todas as outras tarefas na mesma hora (preempção)** e aciona 100% de ventilação instantaneamente.
+
+### 2. Pular a Fila de Espera (Semáforo Direto vs. Fila de Mensagens)
+- A comunicação com o Gerente passa pela caixa de correio (`fila_alertas`). Filas têm ordem de chegada (FIFO).
+- O alarme de emergência usa um **Semáforo (`sem_alerta`)**. É como se fosse um botão vermelho físico na parede: quando o monitor detecta temperatura crítica, ele aperta o botão e a tarefa de emergência desperta no mesmo microssegundo, sem esperar ler cartas velhas na caixa de correio.
+
+### 3. Separação Clara de Papéis
+- **Tarefas de Rotina (Gerente):** cuidam do controle proporcional, pequenos ajustes, comunicação serial e cálculos. Podem rodar com calma em segundo plano.
+- **Tarefas Críticas (Alerta Crítico):** código minúsculo, ultra-rápido e focado apenas em proteção e contenção de danos, garantindo segurança máxima.
+
+### 4. Demonstração Prática de Recursos do RTOS (O Trabalho da Disciplina)
+No contexto de um sistema operacional de tempo real (AdidOS), ter uma tarefa de prioridade 10 e outra de prioridade 1 disputando um recurso comum (`mutex_status`) é fundamental para:
+- Provar o funcionamento do **Escalonador por Prioridades** (a tarefa 10 passando na frente das tarefas 5 e 1);
+- Provar na prática o **Protocolo de Herança de Prioridade (PIP)**: mostrar que o sistema operacional sabe proteger o Gerente de ser interrompido pelos Monitores enquanto ele estiver segurando a chave que a Emergência precisa.
+
+---
+
 ## 📊 Resumo Final dos Arquivos
 
 | Arquivo | Papel Principal | O que tem dentro? |

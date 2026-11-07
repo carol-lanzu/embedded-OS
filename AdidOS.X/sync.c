@@ -7,10 +7,6 @@ extern queue_t ReadyQueue;
 extern uint8_t task_running;
 extern uint16_t *task_running_tos;
 
-/* ============================================================================
- * SEMAFOROS CONTADORES
- * ============================================================================ */
-
 void sem_init(sem_t *s, uint8_t value)
 {
     s->sem_count        = value;
@@ -51,13 +47,6 @@ void sem_post(sem_t *s)
     __builtin_enable_interrupts();    
 }
 
-/* ============================================================================
- * MUTEX COM PROTOCOLO DE HERANCA DE PRIORIDADE (PIP)
- * ============================================================================ */
-
-/**
- * @brief Inicializa o mutex com estado livre e sem proprietario.
- */
 void mutex_init(mutex_t *m)
 {
     m->lock       = 0;
@@ -68,23 +57,15 @@ void mutex_init(mutex_t *m)
     m->q_out      = 0;
 }
 
-/**
- * @brief Adquire o mutex ou bloqueia aplicando Heranca de Prioridade.
- * Se o mutex ja pertencer a outra tarefa e a tarefa solicitante tiver
- * maior prioridade, a prioridade da tarefa detentora e temporariamente
- * elevada para evitar a inversao de prioridade por tarefas intermediarias.
- */
 void mutex_lock(mutex_t *m)
 {
     __builtin_disable_interrupts();
     
     if (m->lock == 0) {
-        // Mutex livre: concede imediatamente a tarefa corrente
         m->lock       = 1;
         m->owner      = task_running;
         m->orig_prior = ReadyQueue.tasks[task_running].task_prior;
     } else {
-        // Mutex ocupado: verifica necessidade de Heranca de Prioridade (PIP)
         uint8_t owner = m->owner;
         
         if (ReadyQueue.tasks[task_running].task_prior > ReadyQueue.tasks[owner].task_prior) {
@@ -105,9 +86,6 @@ void mutex_lock(mutex_t *m)
     __builtin_enable_interrupts();
 }
 
-/**
- * @brief Libera o mutex, restaura a prioridade original e acorda a proxima tarefa.
- */
 void mutex_unlock(mutex_t *m)
 {
     __builtin_disable_interrupts();

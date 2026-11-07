@@ -4,11 +4,11 @@
 
 estufa_status_t *p_status_estufa = 0;
 
-mutex_t         mutex_status;     // Mutex com Heranca de Prioridade (PIP) 
+mutex_t         mutex_status;     
 sem_t           sem_adc_done;     // Semaforo para sincronizar fim do ciclo de amostragem 
 sem_t           sem_alerta;       // Semaforo de disparo para a tarefa de alta prioridade 
-m_queue_t       fila_alertas;     // Fila de mensagens para a tarefa gerente 
-pwm_driver_t    driver_pwm;       // Estrutura de controle do modulo PWM OC1 (Bloco E) 
+m_queue_t       fila_alertas;     
+pwm_driver_t    driver_pwm;       
 
 void estufa_init(void)
 {
